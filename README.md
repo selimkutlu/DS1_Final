@@ -1,4 +1,4 @@
-# Ride Around It — Providence cycling map
+# Field Guide to Providence Cycling Website
 
 Companion site for the zine. Rhode Island's bike network drawn over the highways that cut through it, in riso inks, with sticky notes anyone can leave.
 
