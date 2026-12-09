@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Guide to Providence Cycling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="bar">
+    <h1>Field Guide to Providence Cycling</h1>
+    <nav class="tools">
+      <button id="addBtn" class="primary" aria-pressed="false">+ Add a note</button>
+      <button id="listBtn">All notes</button>
+    </nav>
+  </header>
+
+  <main id="stage">
+    <div id="map" role="region" aria-label="Map of Providence bike lanes, highways and notes"></div>
+    <div id="status" role="status" hidden></div>
+    <div id="hint" hidden>Click the map where your note belongs. <kbd>Esc</kbd> to cancel.</div>
+
+    <aside class="legend">
+      <div><i class="sw hwy"></i>Highway</div>
+      <div><i class="sw path"></i>Path / protected lane</div>
+      <div><i class="sw lane"></i>Painted lane</div>
+      <div><i class="sw shared"></i>Sharrow</div>
+      <div class="zoombtns">
+        <button id="zpvd">Providence</button>
+        <button id="zri">Statewide</button>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="draft">
+    <form method="dialog" id="draftForm">
+      <h2>New note</h2>
+      <label for="body">What's here?</label>
+      <textarea id="body" maxlength="280" rows="4" required
+        placeholder="This crossing has no signal and cars come off the ramp at 40."></textarea>
+      <label for="tag">Kind of note</label>
+      <select id="tag">
+        <option value="hostile">Hostile to bikes</option>
+        <option value="good">Works well</option>
+        <option value="memory">A memory / history</option>
+        <option value="wish">I wish…</option>
+      </select>
+      <label for="author">Name or initials (optional)</label>
+      <input id="author" maxlength="40">
+      <div class="row">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Stick it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="list">
+    <form method="dialog">
+      <h2>All notes</h2>
+      <ol id="listItems"></ol><button>Close</button>
+    </form>
+  </dialog>
+
+  <footer class="foot">
+    Basemap: <a href="https://openfreemap.org">OpenFreeMap</a> · © <a
+      href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Bike data: OpenStreetMap,
+    RIDOT/RIGIS
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+
+</html>

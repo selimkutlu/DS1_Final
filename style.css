@@ -1,0 +1,107 @@
+/* Riso inks: change these to match the drums you're printing with (also in config.js) */
+:root{
+  --paper:#f4efe4; --ink:#1a1a1a;
+  --blue:#0078bf; --pink:#ff48b0; --yellow:#ffe800; --black:#000;
+  --sign:#2e6a56;   /* highway-sign green, for the title card and UI */
+}
+@font-face{font-family:'Highway Gothic';src:url(assets/fonts/HWYGOTH.TTF) format('truetype');font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 'Space Grotesk',system-ui,sans-serif;display:grid;grid-template-rows:1fr auto}
+a{color:inherit}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:14px 18px;position:absolute;top:0;left:0;right:0;z-index:3;pointer-events:none}
+.bar>*{pointer-events:auto}   /* the bar itself lets clicks through to the map */
+.bar h1{margin:0;font:400 34px/1 'Highway Gothic','Space Grotesk',sans-serif;letter-spacing:.01em;color:var(--pink)}
+.sub{margin:0;flex:1 1 280px;max-width:52ch}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+
+button,summary{font:inherit;font-weight:600;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:0;cursor:pointer;min-height:40px}
+button:hover,summary:hover{background:#fff}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--ink);color:var(--paper)}
+.primary:hover{background:#333}
+.primary[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+
+#stage{position:relative;overflow:hidden}
+#map{position:absolute;inset:0}
+.paper{position:absolute;inset:0;pointer-events:none;background:url(assets/paper.jpg) repeat;mix-blend-mode:multiply;opacity:.26}
+.grain{position:absolute;inset:0;pointer-events:none;background:url(assets/grain.jpg) repeat;mix-blend-mode:multiply;opacity:.08}
+#map.placing .maplibregl-canvas{cursor:crosshair}
+#status,#hint{position:absolute;top:12px;z-index:5;font-weight:600;padding:6px 12px}
+#status{left:14px;top:84px;background:var(--paper);border:2px solid var(--ink)}
+#hint{left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper)}
+
+/* notes: a pushpin marker; tapping it opens its sticky note above.
+   The note appears and disappears instantly; only the pin moves (a small lift, and a drop when new). */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--t:.24s}
+.pin{width:24px;height:39px;padding:0;border:0;background:none;min-height:0;cursor:pointer}
+.pin:hover,.pin:focus{background:none}
+.pin-img{display:block;width:24px;height:39px;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35));transition:transform var(--t) var(--ease)}
+.pin:hover .pin-img,.pin.open .pin-img{transform:translateY(-3px)}
+.pin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sticky{position:absolute;left:50%;bottom:64px;width:200px;aspect-ratio:600/561;padding:24px 22px 18px;
+  display:flex;flex-direction:column;text-align:left;cursor:default;
+  background:url(assets/sticky.png) center/100% 100% no-repeat;
+  filter:drop-shadow(0 12px 14px rgba(0,0,0,.32)) drop-shadow(0 2px 3px rgba(0,0,0,.18));
+  transform:translateX(-50%);visibility:hidden;pointer-events:none}
+.pin.open .sticky{visibility:visible;pointer-events:auto}   /* no animation: the note just appears */
+.sticky .txt{margin:0;flex:1;overflow:auto;font:400 22px/1.2 'Highway Gothic','Space Grotesk',sans-serif;
+  text-transform:uppercase;letter-spacing:.03em;color:#fff;overflow-wrap:anywhere}
+.sticky .meta{margin:6px 0 0;font:400 12px/1.3 'Highway Gothic','Space Grotesk',sans-serif;
+  text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.72)}
+.sticky .meta:empty{display:none}
+/* a new pin drops in on the same curve, then its note opens */
+.pin.drop .pin-img{animation:drop var(--t) var(--ease)}
+@keyframes drop{from{transform:translateY(-20px);opacity:0}}
+
+.legend{position:absolute;left:14px;bottom:30px;z-index:2;background:var(--paper);border:2px solid var(--ink);padding:10px 12px;display:grid;gap:4px;font-size:13px}
+.sw{display:inline-block;width:28px;height:0;margin-right:8px;vertical-align:middle;border-top:6px solid var(--pink)}
+.sw.hwy{border-top-color:#625f5b}
+.sw.path{border-top:3px solid var(--pink)}
+.sw.lane{border-top:3px dotted var(--pink)}
+.sw.shared{border-top:2px dashed var(--pink);opacity:.6}
+.zoombtns{display:flex;gap:4px;margin-top:6px}
+.zoombtns button{min-height:32px;padding:3px 9px;font-size:13px}
+.maplibregl-ctrl-group{border-radius:0!important;border:2px solid var(--ink);box-shadow:none!important}
+.maplibregl-ctrl-attrib{font-size:11px}
+
+dialog{border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:20px;max-width:min(92vw,440px)}
+dialog::backdrop{background:rgba(26,26,26,.35)}
+dialog h2{margin:0 0 12px;font-size:20px}
+dialog label{display:block;font-weight:600;margin:10px 0 4px}
+textarea,input,select{width:100%;font-size:16px;font-family:inherit;padding:8px;border:2px solid var(--ink);background:#fff;border-radius:0}
+textarea{font:19px/1.25 'Gaegu',cursive}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#listItems{padding-left:22px;max-height:60vh;overflow:auto}
+#listItems li{margin-bottom:10px}
+#listItems button{min-height:0;padding:2px 8px;font-size:12px;margin-left:6px}
+
+.foot{padding:8px 18px;font-size:12px;border-top:2px solid var(--ink)}
+
+@media (max-width:600px){
+  .bar h1{font-size:26px}
+  .legend{font-size:12px;padding:8px;bottom:24px}
+  .sticky{width:170px;padding:20px 18px 14px}.sticky .txt{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- highway-sign UI: green panel, white double inset border, Highway Gothic ---------- */
+.sign,.bar h1,.tools button,.legend,#status,.maplibregl-ctrl-group{
+  background:var(--sign);color:#fff;border:0;
+  box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 4.5px #fff,inset 0 0 0 5.5px var(--sign),inset 0 0 0 6.5px #fff}
+.bar h1{padding:11px 18px 8px;border-radius:12px;font-size:32px;color:#fff;letter-spacing:.03em;text-transform:uppercase}
+.tools button{font:400 17px/1 'Highway Gothic','Space Grotesk',sans-serif;letter-spacing:.04em;padding:11px 16px 9px;border-radius:10px;min-height:42px}
+.tools button:hover{background:#25594a}
+.primary[aria-pressed=true]{background:var(--pink);color:#1a1a1a;box-shadow:inset 0 0 0 3px var(--pink),inset 0 0 0 4.5px #fff,inset 0 0 0 5.5px var(--pink),inset 0 0 0 6.5px #fff}
+.legend{border-radius:14px;padding:16px 18px 14px;font:400 14px/1.3 'Highway Gothic','Space Grotesk',sans-serif;letter-spacing:.03em;gap:6px}
+.legend .sw{box-shadow:0 0 0 4px var(--paper);border-radius:1px;margin:0 12px 0 4px}   /* swatch on a paper chip so the map colors read on green */
+.zoombtns button{font:400 13px/1 'Highway Gothic','Space Grotesk',sans-serif;letter-spacing:.04em;background:transparent;color:#fff;border:1.5px solid #fff;border-radius:6px;padding:6px 10px 5px}
+.zoombtns button:hover{background:#25594a}
+#status{border-radius:10px;padding:10px 16px 8px;font:400 15px/1.2 'Highway Gothic','Space Grotesk',sans-serif;letter-spacing:.03em}
+.maplibregl-ctrl-group{border-radius:10px!important;border:0!important;overflow:hidden;padding:4px}
+.maplibregl-ctrl-group button{background:transparent!important}
+.maplibregl-ctrl-group button+button{border-top:1px solid rgba(255,255,255,.5)!important}
+.maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
+
+.maplibregl-ctrl-top-right{top:70px}   /* clear the floating header */

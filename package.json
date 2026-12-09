@@ -1,0 +1,7 @@
+{
+  "name": "ride-around-it",
+  "private": true,
+  "scripts": {
+    "dev": "python3 serve.py"
+  }
+}
