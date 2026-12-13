@@ -27,6 +27,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 #map{position:absolute;inset:0}
 .paper{position:absolute;inset:0;pointer-events:none;background:url(assets/paper.jpg) repeat;mix-blend-mode:multiply;opacity:.26}
 .grain{position:absolute;inset:0;pointer-events:none;background:url(assets/grain.jpg) repeat;mix-blend-mode:multiply;opacity:.08}
+.grain-light{position:absolute;inset:0;pointer-events:none;background:url(assets/grain-light.jpg) repeat;mix-blend-mode:screen;opacity:.5}
 #map.placing .maplibregl-canvas{cursor:crosshair}
 #status,#hint{position:absolute;top:12px;z-index:5;font-weight:600;padding:6px 12px}
 #status{left:14px;top:84px;background:var(--paper);border:2px solid var(--ink)}

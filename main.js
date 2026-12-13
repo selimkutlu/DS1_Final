@@ -168,11 +168,18 @@ placePaper();
 const grain = document.createElement('div');
 grain.className = 'grain';
 paper.after(grain);
+// Light speckle (screen-blended) so the texture also shows on the ink: lines get the paper
+// showing through them like riso dropout, which a darkening multiply can't do on dark/pink ink.
+const grainLight = document.createElement('div');
+grainLight.className = 'grain-light';
+grain.after(grainLight);
 const GRAIN_W = 1800, GRAIN_H = 1200;   // one grain tile's size in px at zoom 12
 function placeGrain() {
   const k = 2 ** (map.getZoom() - PAPER_Z0), p = map.project(PAPER_ANCHOR);
-  grain.style.backgroundSize = `${GRAIN_W * k}px ${GRAIN_H * k}px`;
-  grain.style.backgroundPosition = `${p.x}px ${p.y}px`;
+  for (const el of [grain, grainLight]) {
+    el.style.backgroundSize = `${GRAIN_W * k}px ${GRAIN_H * k}px`;
+    el.style.backgroundPosition = `${p.x}px ${p.y}px`;
+  }
 }
 map.on('move', placeGrain);
 placeGrain();
