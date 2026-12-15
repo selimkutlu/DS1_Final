@@ -11,6 +11,7 @@ import http.server, json, os, pathlib, socketserver
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PORT = int(os.environ.get("PORT", 5173))
+HOST = os.environ.get("HOST", "127.0.0.1")   # HOST=0.0.0.0 to open it on your phone over the same Wi-Fi
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
@@ -42,4 +43,4 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 if __name__ == "__main__":
     print(f"Map running at http://localhost:{PORT}  (Ctrl+C to stop)")
-    Server(("127.0.0.1", PORT), Handler).serve_forever()
+    Server((HOST, PORT), Handler).serve_forever()

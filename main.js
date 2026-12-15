@@ -14,6 +14,8 @@ const mix = (ink, tone, base = PAPER) => '#' + [1, 3, 5].map(i => {
   const a = parseInt(base.slice(i, i + 2), 16), b = parseInt(ink.slice(i, i + 2), 16);
   return Math.round(a + (b - a) * tone).toString(16).padStart(2, '0');
 }).join('');
+// Final-map inks: base map (streets, water, parks) screened in pink, bike network solid black.
+const BASE = INKS.pink, BIKE = INKS.black;
 const solidLine = (l, p, ink, tone) => { p['line-color'] = mix(ink, tone); delete p['line-opacity']; l.metadata.tone = tone; };
 
 // Old-style (pre-expression) filters can't be mixed with expressions, so convert them first.
@@ -48,32 +50,32 @@ function risoStyle(style, riGeom) {
     if (l.type === 'fill') {
       delete p['fill-pattern']; delete p['fill-outline-color']; delete p['fill-opacity'];
       // water + wetlands: grays (black ink at low opacity → screened gray on the riso)
-      if (sl === 'water') { p['fill-color'] = mix(INKS.black, 0.2); l.metadata.tone = 0.2; }
-      else if (sl === 'landcover' && /wetland/.test(JSON.stringify(l.filter))) { p['fill-color'] = mix(INKS.black, 0.08); l.metadata.tone = 0.08; }
+      if (sl === 'water') { p['fill-color'] = mix(BASE, 0.2); l.metadata.tone = 0.2; }
+      else if (sl === 'landcover' && /wetland/.test(JSON.stringify(l.filter))) { p['fill-color'] = mix(BASE, 0.08); l.metadata.tone = 0.08; }
       else if (sl === 'park' || (sl === 'landcover' && /wood|grass|park|forest|scrub/.test(JSON.stringify(l.filter)))) {
-        p['fill-color'] = mix(INKS.black, 0.1); l.metadata.tone = 0.1;
+        p['fill-color'] = mix(BASE, 0.1); l.metadata.tone = 0.1;
       }
-      else if (sl === 'building') { p['fill-color'] = mix(INKS.black, 0.09); l.metadata.tone = 0.09; }
+      else if (sl === 'building') { p['fill-color'] = mix(BASE, 0.09); l.metadata.tone = 0.09; }
       else { l.layout = { ...(l.layout || {}), visibility: 'none' }; }       // landuse, sand, ice… off
       continue;
     }
 
     if (l.type === 'line') {
       delete p['line-gradient']; delete p['line-pattern'];
-      if (sl === 'waterway') { solidLine(l, p, INKS.black, 0.35); }
-      else if (sl === 'boundary') { solidLine(l, p, INKS.black, 0.25); p['line-dasharray'] = [3, 2]; }
+      if (sl === 'waterway') { solidLine(l, p, BASE, 0.35); }
+      else if (sl === 'boundary') { solidLine(l, p, BASE, 0.25); p['line-dasharray'] = [3, 2]; }
       else if (sl === 'transportation' || sl === 'transportation_name') {
         if (has(l, 'motorway') || has(l, 'trunk')) {
           if (/casing/.test(l.id)) { l.layout = { ...(l.layout || {}), visibility: 'none' }; continue; }
-          solidLine(l, p, INKS.black, 0.6);
+          solidLine(l, p, BASE, 0.6);
         } else if (/casing/.test(l.id)) {
           l.layout = { ...(l.layout || {}), visibility: 'none' };      // flat, printed look: no casings
         } else if (has(l, 'rail')) {
-          solidLine(l, p, INKS.black, 0.35);
+          solidLine(l, p, BASE, 0.35);
         } else if (has(l, 'path') || has(l, 'track')) {
           l.layout = { ...(l.layout || {}), visibility: 'none' };      // our own bike layer replaces paths
         } else {
-          solidLine(l, p, INKS.black, 0.6);
+          solidLine(l, p, BASE, 0.6);
         }
       } else { l.layout = { ...(l.layout || {}), visibility: 'none' }; }
       continue;
@@ -102,7 +104,7 @@ function risoStyle(style, riGeom) {
     if (has(l, 'motorway') || has(l, 'trunk') || has(l, 'primary')) {
       const o = withFilter(l, outRI);
       o.id = l.id + '-outside';
-      o.paint = { ...l.paint, 'line-color': mix(INKS.black, 0.28) };
+      o.paint = { ...l.paint, 'line-color': mix(BASE, 0.28) };
       o.metadata = { ...l.metadata, tone: 0.28 };
       layers.push(o);
     }
@@ -123,9 +125,11 @@ const [rawStyle, bikeRaw, maskRaw, riRaw] = await Promise.all([getJSON(BASEMAP_S
 const style = risoStyle(rawStyle, riRaw);
 const map = new maplibregl.Map({
   container: 'map', style, bounds: PVD, maxBounds: [[-72.4, 41.1], [-70.6, 42.3]],
-  attributionControl: { compact: true }
+  attributionControl: false   // credits live in the footer instead (OpenFreeMap, OpenMapTiles, OSM)
 });
-map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+// zoom +/− lives in the bottom-left dock beside "Jump to", not in a map corner
+const navCtl = new maplibregl.NavigationControl({ showCompass: false });
+document.getElementById('navDock').prepend(navCtl.onAdd(map));
 map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-right');
 // 'style.load' fires as soon as the style is parsed — no waiting for every tile like 'load'.
 await new Promise(r => map.once('style.load', r));
@@ -143,9 +147,9 @@ const firstLabel = map.getStyle().layers.find(l => l.type === 'symbol')?.id;
 const firstWaterId = map.getStyle().layers.find(l => l['source-layer'] === 'water' && l.type === 'fill')?.id;
 map.addSource('mask', { type: 'geojson', data: maskRaw });
 map.addLayer({ id: 'outside-ri', type: 'fill', source: 'mask', metadata: { ink: 'black', tone: 0.06 },
-  paint: { 'fill-color': mix(INKS.black, 0.06), 'fill-antialias': false } }, firstWaterId);
+  paint: { 'fill-color': mix(BASE, 0.06), 'fill-antialias': false } }, firstWaterId);
 map.addLayer({ id: 'ri-edge', type: 'line', source: 'mask', metadata: { ink: 'black' },
-  paint: { 'line-color': mix(INKS.black, 0.3), 'line-width': 0.8 } }, firstWaterId);
+  paint: { 'line-color': mix(BASE, 0.3), 'line-width': 0.8 } }, firstWaterId);
 
 // Paper texture, very faint, multiplied over the map (under the pins and notes).
 // It is pinned to the map, not the screen: the folds stay at the same place on the ground and
@@ -189,14 +193,13 @@ map.addSource('bike', { type: 'geojson', data: bike });
 const W = (a, b) => ['interpolate', ['linear'], ['zoom'], 10, a, 16, b];
 const BIKE_LAYERS = [
   { id: 'bike-path',   kinds: ['path', 'track'], paint: { 'line-width': W(1.6, 5) } },
-  { id: 'bike-lane',   kinds: ['lane'],          paint: { 'line-width': W(1.2, 4), 'line-dasharray': [0.6, 1.4] } },
-  { id: 'bike-shared', kinds: ['shared'],        paint: { 'line-width': W(0.8, 2.5), 'line-dasharray': [2, 2], 'line-color': mix(INKS.pink, 0.6) } }
+  { id: 'bike-lane',   kinds: ['lane'],          paint: { 'line-width': W(1.2, 4), 'line-dasharray': [0.6, 1.4] } }
 ];
 for (const b of BIKE_LAYERS) {
-  map.addLayer({ id: b.id, type: 'line', source: 'bike', metadata: { ink: 'pink' },
+  map.addLayer({ id: b.id, type: 'line', source: 'bike', metadata: { ink: 'bike' },
     filter: ['in', ['get', 'kind'], ['literal', b.kinds]],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': INKS.pink, ...b.paint } }, firstLabel);   // b.paint can override the color
+    paint: { 'line-color': BIKE, ...b.paint } }, firstLabel);   // b.paint can override the color
 }
 map.on('click', 'bike-path', e => !placing && showBikeName(e));
 map.on('click', 'bike-lane', e => !placing && showBikeName(e));
@@ -297,7 +300,10 @@ const markers = new Map();
 const tilt = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h % 70) / 10).toFixed(1) + 'deg'; };
 
 // Each note is a pushpin. Tap it and its sticky note opens above it.
-const TAGS = { hostile: 'Hostile to bikes', good: 'Works well', memory: 'Memory', wish: 'I wish…' };
+// Field-guide species (Zine 3). Older notes may carry the earlier tags, kept so they still read.
+const TAGS = { ramp: 'Ramp Street', shadow: 'Highway Shadow', vanishing: 'Vanishing Bike Lane', slip: 'Slip Lane',
+  beg: 'Beg Button', good: 'Good species', other: 'Sighting',
+  hostile: 'Hostile to bikes', memory: 'Memory', wish: 'I wish…' };
 function closeNotes(except) {
   for (const m of markers.values()) {
     const el = m.getElement();
@@ -354,7 +360,7 @@ map.on('click', e => {
 $('#draft').addEventListener('close', async e => {
   if (e.target.returnValue !== 'save' || !pending) return;
   const body = $('#body').value.trim(); if (!body) return;
-  const row = { ...pending, body, tag: $('#tag').value, author: $('#author').value.trim() || null };
+  const row = { ...pending, body, tag: $('#draftForm').elements.tag.value || 'other', author: $('#author').value.trim() || null };
   pending = null;
   try {
     const saved = await store.add(row);
@@ -362,27 +368,129 @@ $('#draft').addEventListener('close', async e => {
   } catch (err) { console.error(err); setStatus('Could not save the note. Try again in a moment.', 4000); }
 });
 
-// ---- list view (accessible alternative to the map) ----
+// ---- list view (accessible alternative to the map): the sightings log ----
 $('#listBtn').onclick = () => {
   const ol = $('#listItems'); ol.replaceChildren();
-  const tags = { hostile: 'Hostile', good: 'Works well', memory: 'Memory', wish: 'Wish' };
-  if (!notes.length) { const li = document.createElement('li'); li.textContent = 'No notes yet.'; ol.append(li); }
-  for (const n of notes) {
+  if (!notes.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No sightings yet. Be the first.'; ol.append(li); }
+  for (const n of [...notes].reverse()) {
     const li = document.createElement('li');
-    li.append(`${n.body}${n.author ? ' — ' + n.author : ''} (${tags[n.tag] || 'note'})`);
+    const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = TAGS[n.tag] || 'Sighting';
+    const tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = n.body;
+    const by = document.createElement('span'); by.className = 'by';
+    by.textContent = [n.author, n.created_at && new Date(n.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })].filter(Boolean).join(' · ');
+    const acts = document.createElement('span'); acts.className = 'acts';
     const go = document.createElement('button'); go.type = 'button'; go.textContent = 'Show';
     go.onclick = () => { $('#list').close(); map.flyTo({ center: [n.lon, n.lat], zoom: 17 }); };
-    li.append(go);
-    if (!store.shared) {
-      const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Delete';
-      del.onclick = async () => { await store.remove(n.id); markers.get(n.id)?.remove(); markers.delete(n.id); notes = notes.filter(x => x.id !== n.id); li.remove(); };
-      li.append(del);
-    }
+    acts.append(go);
+    li.append(sp, tx, by, acts);
     ol.append(li);
   }
   $('#list').showModal();
 };
 
+// ---- about: shown once on a first visit, then from the About button ----
+$('#aboutBtn').onclick = () => $('#about').showModal();
+try { if (!localStorage.getItem('fg-about-seen')) { $('#about').showModal(); localStorage.setItem('fg-about-seen', '1'); } } catch {}
+
 notes = await store.all();
 notes.forEach(n => addMarker(n));
 store.live(n => { if (!markers.has(n.id)) { notes.push(n); addMarker(n, true); } });
+
+// ======================================================================
+// 5. Print export (hidden): press P (Shift+P for landscape)
+//    Renders the map OFF-SCREEN at print size, waits until every tile, label and line has
+//    loaded, then downloads one grayscale PNG per riso drum plus a color preview:
+//      plate-bike.png      bike network (black drum)
+//      plate-streets.png   streets, highways, borders (pink drum)
+//      plate-labels.png    place and street names
+//      plate-fills.png     parks, buildings, the outside-RI grey (as gray tones)
+//      plate-water.png     sea, bay, rivers and ponds, solid black (set its tint in InDesign)
+//      preview-color.png   everything together, for checking
+//    Framed on the current map center and zoom, but covering the whole sheet.
+// ======================================================================
+const PRINT = { inW: 11, inH: 17, dpi: 300, scale: 3 };   // 11×17" at 300 ppi → 3300×5100 px
+
+const isWaterLayer = l => ['water', 'waterway'].includes(l['source-layer']);
+const plateOf = l => {
+  if (l.type === 'background') return 'background';
+  if (l.metadata?.ink === 'bike') return 'bike';
+  if (l.type === 'symbol') return 'labels';
+  if (isWaterLayer(l)) return 'water';                 // sea, bay, rivers, ponds: their own plate
+  if (l.type === 'fill') return 'fills';
+  return 'streets';
+};
+const COLOR_PROPS = { fill: ['fill-color'], line: ['line-color'], symbol: ['text-color', 'text-halo-color'], background: ['background-color'] };
+const idle = m => new Promise(r => m.once('idle', r));
+const blobOf = m => new Promise(r => m.getCanvas().toBlob(r, 'image/png'));
+function save(name, blob) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+async function exportPrint(landscape = false) {
+  const inW = landscape ? PRINT.inH : PRINT.inW, inH = landscape ? PRINT.inW : PRINT.inH;
+  const pxW = inW * PRINT.dpi, pxH = inH * PRINT.dpi;
+  setStatus(`Rendering print plates ${pxW}×${pxH}px… this takes a moment`);
+
+  // Off-screen container at print size ÷ scale; pixelRatio = scale gives full resolution while
+  // keeping line widths and label sizes as they look on screen.
+  const box = document.createElement('div');
+  Object.assign(box.style, { position: 'fixed', left: '-100000px', top: '0', width: pxW / PRINT.scale + 'px', height: pxH / PRINT.scale + 'px' });
+  document.body.append(box);
+  const style = map.getStyle();                       // includes the restyle, mask and bike data
+  const pm = new maplibregl.Map({
+    container: box, style, center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(),
+    pixelRatio: PRINT.scale, preserveDrawingBuffer: true, interactive: false,
+    attributionControl: false, fadeDuration: 0,
+    maxCanvasSize: [8192, 8192]                       // default caps the canvas at 4096px
+  });
+  await new Promise(r => setTimeout(r, 0));
+  const got = pm.getCanvas();
+  if (got.width < pxW - 2) setStatus(`Your graphics card capped the export at ${got.width}×${got.height}px. Still printable; scale it up in InDesign.`);
+  const files = [];                                   // collected, then downloaded as ONE zip
+  try {
+    await new Promise(r => pm.once('load', r));
+    await idle(pm);
+    files.push(['preview-color.png', await blobOf(pm)]);
+
+    const layers = pm.getStyle().layers;
+    const original = layers.map(l => ({ id: l.id, vis: pm.getLayoutProperty(l.id, 'visibility') ?? 'visible',
+      paint: Object.fromEntries((COLOR_PROPS[l.type] || []).map(p => [p, pm.getPaintProperty(l.id, p)])) }));
+
+    for (const plate of ['bike', 'streets', 'labels', 'fills', 'water']) {
+      for (const l of layers) {
+        const o = original.find(x => x.id === l.id);
+        const group = plateOf(l);
+        if (group === 'background') { pm.setPaintProperty(l.id, 'background-color', '#ffffff'); continue; }
+        if (group !== plate || o.vis === 'none') { pm.setLayoutProperty(l.id, 'visibility', 'none'); continue; }
+        pm.setLayoutProperty(l.id, 'visibility', 'visible');
+        // gray tones stay gray (the riso screens them); everything else prints solid
+        const tone = plate === 'water' ? null : (l.metadata?.tone ?? (l.id === 'bike-shared' ? 0.6 : null));
+        const ink = tone ? mix('#000000', tone, '#ffffff') : '#000000';
+        for (const p of COLOR_PROPS[l.type] || []) pm.setPaintProperty(l.id, p, p === 'text-halo-color' ? '#ffffff' : ink);
+        if (l.type === 'fill') pm.setPaintProperty(l.id, 'fill-opacity', 1);
+      }
+      await idle(pm);
+      files.push([`plate-${plate}.png`, await blobOf(pm)]);
+      setStatus(`Rendered plate-${plate}.png…`);
+    }
+    // Browsers block a page from downloading several files at once, so zip them into one.
+    setStatus('Zipping plates…');
+    const { default: JSZip } = await import('https://esm.sh/jszip@3.10.1');
+    const zip = new JSZip();
+    for (const [name, blob] of files) zip.file(name, blob);
+    save(`map-plates-${inW}x${inH}.zip`, await zip.generateAsync({ type: 'blob' }));
+    setStatus(`Downloaded map-plates-${inW}x${inH}.zip: 4 plates + preview at ${pxW}×${pxH}px (${inW}×${inH}" at ${PRINT.dpi} ppi).`, 6000);
+  } catch (err) {
+    console.error(err);
+    setStatus('Print export failed. See the browser console.', 6000);
+  } finally {
+    pm.remove(); box.remove();
+  }
+}
+addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 'p' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+  exportPrint(e.shiftKey);
+});

@@ -7,7 +7,7 @@
   <title>A Field Guide to Providence Cycling</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
-    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Overpass+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap"
     rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
@@ -19,57 +19,81 @@
     <nav class="tools">
       <button id="addBtn" class="primary" aria-pressed="false">+ Add a note</button>
       <button id="listBtn">All notes</button>
+      <button id="aboutBtn">About</button>
     </nav>
   </header>
 
   <main id="stage">
     <div id="map" role="region" aria-label="Map of Providence bike lanes, highways and notes"></div>
     <div id="status" role="status" hidden></div>
-    <div id="hint" hidden>Click the map where your note belongs. <kbd>Esc</kbd> to cancel.</div>
+    <div id="hint" hidden><span class="desk">Click the map where your note belongs. <kbd>Esc</kbd> to cancel.</span><span class="touch">Tap the map to place your note</span></div>
 
-    <aside class="legend">
-      <div><i class="sw hwy"></i>Highway</div>
-      <div><i class="sw path"></i>Path / protected lane</div>
-      <div><i class="sw lane"></i>Painted lane</div>
-      <div><i class="sw shared"></i>Sharrow</div>
-      <div class="zoombtns">
+    <div class="dock">
+      <div class="dock-row" id="navDock">
+      <div class="zoombtns" role="group" aria-labelledby="jumpLbl">
+        <span id="jumpLbl" class="jump-lbl">Jump to</span>
         <button id="zpvd">Providence</button>
         <button id="zri">Statewide</button>
       </div>
-    </aside>
+      </div>
+      <aside class="legend">
+        <div><i class="sw hwy"></i>Highway</div>
+        <div><i class="sw path"></i>Path / protected lane</div>
+        <div><i class="sw lane"></i>Painted lane</div>
+      </aside>
+    </div>
   </main>
 
-  <dialog id="draft">
+  <dialog id="draft" class="sign-dlg" aria-labelledby="draftTitle">
     <form method="dialog" id="draftForm">
-      <h2>New note</h2>
-      <label for="body">What's here?</label>
-      <textarea id="body" maxlength="280" rows="4" required
-        placeholder="This crossing has no signal and cars come off the ramp at 40."></textarea>
-      <label for="tag">Kind of note</label>
-      <select id="tag">
-        <option value="hostile">Hostile to bikes</option>
-        <option value="good">Works well</option>
-        <option value="memory">A memory / history</option>
-        <option value="wish">I wish…</option>
-      </select>
-      <label for="author">Name or initials (optional)</label>
-      <input id="author" maxlength="40">
+      <h2 id="draftTitle">New sighting</h2>
+      <div class="page">
+        <fieldset class="species">
+          <legend>Species:</legend>
+          <label><input type="radio" name="tag" value="ramp" required><span>Ramp Street</span></label>
+          <label><input type="radio" name="tag" value="shadow"><span>Highway Shadow</span></label>
+          <label><input type="radio" name="tag" value="vanishing"><span>Vanishing Bike Lane</span></label>
+          <label><input type="radio" name="tag" value="slip"><span>Slip Lane</span></label>
+          <label><input type="radio" name="tag" value="beg"><span>Beg Button</span></label>
+          <label><input type="radio" name="tag" value="good"><span>Good Species</span></label>
+          <label><input type="radio" name="tag" value="other"><span>Something Else</span></label>
+        </fieldset>
+        <label class="line"><span>Notes:</span><textarea id="body" maxlength="280" rows="2" required></textarea></label>
+        <label class="line"><span>Your name:</span><input id="author" maxlength="40"></label>
+      </div>
       <div class="row">
-        <button value="cancel" formnovalidate>Cancel</button>
-        <button value="save" class="primary">Stick it</button>
+        <button value="cancel" formnovalidate class="ghost">Cancel</button>
+        <button value="save" class="stick">Pin it</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="list">
+  <dialog id="list" class="sign-dlg" aria-labelledby="listTitle">
     <form method="dialog">
-      <h2>All notes</h2>
-      <ol id="listItems"></ol><button>Close</button>
+      <h2 id="listTitle">All notes</h2>
+      <ol id="listItems"></ol>
+      <div class="row"><button class="ghost">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="about" class="sign-dlg" aria-labelledby="aboutTitle">
+    <form method="dialog">
+      <button class="x" value="close" aria-label="Close">×</button>
+      <h2 id="aboutTitle" class="ab-sign" tabindex="-1" autofocus>Guides to Navigating the Hostile City</h2>
+      <p class="ab-sub"><span class="x-w">A three-part series</span> of guides, histories and maps to <span class="x-w">navigate the streets of Providence.</span></p>
+      <ol class="ab-list">
+        <li><span class="n">1</span>A History of Urban Hostility</li>
+        <li><span class="n">2</span>A Field Guide to Hostile Streets</li>
+        <li><span class="n">3</span>Collaborative Online Map</li>
+      </ol>
+      <p class="ab-tag">Colophon</p>
+      <p class="ab-colo">Designed by Selim Kutlu for Design Studio 1<br>Typeset in Highway Gothic and Overpass Mono<br>Printed at the RISD GD Riso Shop<br><br>Made in 2026</p>
     </form>
   </dialog>
 
   <footer class="foot">
     Basemap: <a href="https://openfreemap.org">OpenFreeMap</a> · © <a
+      href="https://www.openmaptiles.org/">OpenMapTiles</a> · © <a
       href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Bike data: OpenStreetMap,
     RIDOT/RIGIS
   </footer>

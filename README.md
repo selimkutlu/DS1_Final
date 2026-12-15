@@ -23,3 +23,15 @@ Companion site for the zine. Rhode Island's bike network drawn over the highways
 ## Credits
 
 Data: RIDOT / RIGIS. OSM-derived lines © OpenStreetMap contributors (ODbL). The footer credit appears automatically once OSM data is present.
+
+## Print export (hidden)
+
+Frame the map, then press **P** (portrait 11×17") or **Shift+P** (landscape 17×11"). The page renders the map off-screen at 300 ppi and downloads:
+
+- `plate-pink.png`: bike network
+- `plate-black.png`: streets, highways, borders, labels
+- `plate-fills.png`: parks, buildings, the grey outside RI (as gray tones)
+- `plate-water.png`: sea, bay, rivers and ponds, solid black
+- `preview-color.png`: everything together, for checking
+
+The export covers a whole 11×17 sheet around the current center and zoom, so it shows more than the screen. Change size or resolution in `PRINT` in `main.js`. Convert the plates to grayscale TIFF before coloring them with spot swatches in InDesign.

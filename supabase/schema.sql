@@ -5,7 +5,7 @@ create table if not exists notes (
   lat double precision not null check (lat between 41 and 42.1),
   body text not null check (char_length(body) between 1 and 280),
   author text check (char_length(author) <= 40),
-  tag text not null default 'hostile' check (tag in ('hostile','good','memory','wish')),
+  tag text not null default 'other' check (tag in ('ramp','shadow','vanishing','slip','beg','good','other','hostile','memory','wish')),
   approved boolean not null default true,   -- set default to false to moderate before notes show
   created_at timestamptz not null default now()
 );
