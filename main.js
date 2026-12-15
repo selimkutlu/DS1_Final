@@ -358,13 +358,19 @@ map.on('click', e => {
   $('#draft').showModal();
 });
 $('#draft').addEventListener('close', async e => {
+  console.log('Note window closed with', JSON.stringify(e.target.returnValue), pending ? 'at ' + pending.lon + ',' + pending.lat : '(no spot picked)');
   if (e.target.returnValue !== 'save' || !pending) return;
   const body = $('#body').value.trim(); if (!body) return;
   const row = { ...pending, body, tag: $('#draftForm').elements.tag.value || 'other', author: $('#author').value.trim() || null };
   pending = null;
+  setStatus('Saving your note…');
+  console.log('Saving note', row, store.shared ? '(Supabase)' : '(this browser)');
   try {
-    const saved = await store.add(row);
+    const timeout = new Promise((_, no) => setTimeout(() => no(new Error('no answer from the notes server after 10 s')), 10000));
+    const saved = await Promise.race([store.add(row), timeout]);
+    if (!saved?.id) throw new Error('the server saved nothing back');
     if (!markers.has(saved.id)) { notes.push(saved); addMarker(saved, true); }
+    setStatus('Pinned.', 2000);
   } catch (err) { console.error('Note not saved:', err); setStatus('Could not save the note: ' + (err?.message || err), 8000); }
 });
 
