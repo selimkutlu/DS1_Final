@@ -365,7 +365,7 @@ $('#draft').addEventListener('close', async e => {
   try {
     const saved = await store.add(row);
     if (!markers.has(saved.id)) { notes.push(saved); addMarker(saved, true); }
-  } catch (err) { console.error(err); setStatus('Could not save the note. Try again in a moment.', 4000); }
+  } catch (err) { console.error('Note not saved:', err); setStatus('Could not save the note: ' + (err?.message || err), 8000); }
 });
 
 // ---- list view (accessible alternative to the map): the sightings log ----

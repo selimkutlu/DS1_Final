@@ -50,7 +50,7 @@
       <div class="page">
         <fieldset class="species">
           <legend>Species:</legend>
-          <label><input type="radio" name="tag" value="ramp" required><span>Ramp Street</span></label>
+          <label><input type="radio" name="tag" value="ramp"><span>Ramp Street</span></label>
           <label><input type="radio" name="tag" value="shadow"><span>Highway Shadow</span></label>
           <label><input type="radio" name="tag" value="vanishing"><span>Vanishing Bike Lane</span></label>
           <label><input type="radio" name="tag" value="slip"><span>Slip Lane</span></label>
@@ -78,7 +78,6 @@
 
   <dialog id="about" class="sign-dlg" aria-labelledby="aboutTitle">
     <form method="dialog">
-      <button class="x" value="close" aria-label="Close">×</button>
       <h2 id="aboutTitle" class="ab-sign" tabindex="-1" autofocus>Guides to Navigating the Hostile City</h2>
       <p class="ab-sub"><span class="x-w">A three-part series</span> of guides, histories and maps to <span class="x-w">navigate the streets of Providence.</span></p>
       <ol class="ab-list">
@@ -88,6 +87,7 @@
       </ol>
       <p class="ab-tag">Colophon</p>
       <p class="ab-colo">Designed by Selim Kutlu for Design Studio 1<br>Typeset in Highway Gothic and Overpass Mono<br>Printed at the RISD GD Riso Shop<br><br>Made in 2026</p>
+      <div class="row"><button class="stick go" value="close">Go to map</button></div>
     </form>
   </dialog>
 
