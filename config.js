@@ -9,4 +9,5 @@ export const PAPER = '#f4efe4';
 
 // Free vector tiles, no API key. Other OpenFreeMap styles: 'liberty', 'bright'.
 // Every style is recolored into the inks above in main.js → risoStyle().
+//
 export const BASEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
